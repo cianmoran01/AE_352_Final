@@ -4,15 +4,15 @@ from scipy.integrate import solve_ivp
 
 #not included velocities, angular velocities
 
-params = {
-    "m":   1.0,        #mass (kg)
+params = { #updated to real
+    "m":   3.2,        #mass (kg)
     "g":   9.81,       #gravity (m/s^2)
-    "kf":  1e-5,       #thrust coeff
-    "km":  2e-6,       #moment coeff
-    "L":   0.2,        #arm length (m)
-    "Ixx": 0.005,      #inertia x
-    "Iyy": 0.005,      #inertia y
-    "Izz": 0.009       #inertia z
+    "kf":  1.74e-4,    #thrust coeff
+    "km":  4.17e-6,    #moment coeff
+    "L":   0.325,      #arm length (m)
+    "Ixx": 0.0361,     #inertia x (36.1 g m^2)
+    "Iyy": 0.0361,     #inertia y (36.1 g m^2)
+    "Izz": 0.0955      #inertia z (95.5 g m^2)
 }
 
 def mixer(FT, tau_x, tau_y, tau_z, params):
@@ -89,8 +89,9 @@ def ctrl_tracking(t, u, params, ref_gen):
     az_des = Kp_z  *(zref - z) + Kd_z  *(vzref - vz) + g
     
     #thrust calcs
+    #req hover ~31.4N
     FT = m * az_des
-    FT = np.clip(FT, 0, 20.0) #clamp thrust
+    FT = np.clip(FT, 0, 102.0) #clamp thrust, 4*25.5N max thrust per motor
     
     #attitude control, inner loop to desired torques
     #invert linearized dynamics to get desired roll/pitch from ax/ay
